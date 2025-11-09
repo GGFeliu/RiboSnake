@@ -5,7 +5,6 @@ import pynput
 import random
 import sys
 import curses
-import pyfiglet
 
 #Help message
 if '-h' in sys.argv or '--help' in sys.argv:
@@ -19,10 +18,10 @@ Usage:
 ./RiboSnake.py [-h | --help] <Area width> <Area height> <Speed> <Nucleotide sequence>
 
     Area width
-        Number of characters from the left side of playing area to right side. If left empty, defaults to 32.
+        Number of characters from the left side of playing area to right side. If left empty, defaults to 32. If too high, will use the width of the terminal window.
 
     Area height
-        Number of characters from the bottom of the playing area to the top. If left empty, defaults to 16.
+        Number of characters from the bottom of the playing area to the top. If left empty, defaults to 16. If too high, will use the height of the terminal window - 3.
 
     Speed
         Time between frames / screen updates. Becomes halved if the player moves in the same direction twice. If left empty, defaults to 0.5.
@@ -90,11 +89,10 @@ def main(stdscr): # main -----------------------------------------
     global area_width
     global area_height
 
-    #if area_width > stdscr.getmaxyx()[0]:
-    #area_width = stdscr.getmaxyx()[0] - 5
-    #if area_height > stdscr.getmaxyx()[1]:
-    #area_height = stdscr.getmaxyx()[1] - 5 
-
+    if area_width > stdscr.getmaxyx()[1]:
+        area_width = stdscr.getmaxyx()[1] - 3
+    if area_height > stdscr.getmaxyx()[0]:
+        area_height = stdscr.getmaxyx()[0] - 3 
 
     # Define area based on sys.argv
     blank_area = []
@@ -236,29 +234,21 @@ def main(stdscr): # main -----------------------------------------
                 playerx.append(playerx[-1] - 1)
                 playery.append(playery[-1])
 
-        #Movement across border
-        if playery[-1] == 0:
-            playery.append(len(area) - 2)
-        elif playery[-1] == len(area) - 1:
-            playery.append(1)
-        elif playerx[-1] == len(area[0]) - 1:
-            playerx.append(1)
-        elif playerx[-1] == 0:
-            playerx.append(len(area[0]) - 1)
-       
         #Change player position and manage eating nucs
         if player_presence == 1:
             for n in range(0, len(area)):
                 area[n] = list(area[n])
-            if area[playery[-1]][playerx[-1]] in ('.', '|', '-'):
+            if area[playery[-1]][playerx[-1]] == '.':
                 for n in range(1, len(snake_body) + 1):
                     area[playery[-1 * n]][playerx[-1 * n]] = snake_body[n - 1]
             elif area[playery[-1]][playerx[-1]] in ('a','c','t','g'):
                 for n in range(1, len(snake_body) + 1):
                     area[playery[-1 * n]][playerx[-1 * n]] = snake_body[n - 1]
                     applepresence = -1
-            if area[playery[-1]][playerx[-1]] in ('A','C','D','E','F','G','H','I','K','L','M','N','O','P','R','S','T','V','W','Y'):
+            if area[playery[-1]][playerx[-1]] in ('-','|','A','C','D','E','F','G','H','I','K','L','M','N','O','P','R','S','T','V','W','Y'):
                 print('Game Over')
+                time.sleep(3)
+                return snake_body, win
                 break
         
         #Translation on Snake Body
@@ -295,9 +285,17 @@ def main(stdscr): # main -----------------------------------------
         #print(f'{stdscr.getmaxyx()[0]}')
 
 if __name__ == '__main__': # -----------------------------------------------
-    print(pyfiglet.Figlet(font = 'train').renderText('RiboSnake'))
+    #print(pyfiglet.Figlet(font = 'train').renderText('RiboSnake'))
+    print(r'''
+   ___      _     _                ___                     _             
+  | _ \    (_)   | |__     ___    / __|   _ _     __ _    | |__    ___   
+  |   /    | |   | '_ \   / _ \   \__ \  | ' \   / _` |   | / /   / -_)  
+  |_|_\   _|_|_  |_.__/   \___/   |___/  |_||_|  \__,_|   |_\_\   \___|  
+_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""| 
+"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-'"`-0-0-' 
+    ''')
     time.sleep(3)
     snake_body, win = curses.wrapper(main)
     if win == 1:
-        print(f'Translated Sequence -> {''.join(snake_body[1:])}')
+        print(f'Translated Sequence -> {''.join(snake_body[1:])}\n')
 
