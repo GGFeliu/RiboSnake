@@ -298,4 +298,5 @@ _|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|_|"""""|
     snake_body, win = curses.wrapper(main)
     if win == 1:
         print(f'Translated Sequence -> {''.join(snake_body[1:])}\n')
-
+    if win == 0:
+        print(f'Partially Translated Sequence -> {''.join(snake_body[1:])}\n')
